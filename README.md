@@ -1,6 +1,25 @@
 # Photo Library for Windows
 
-Double-click **Run Photo Library.cmd** to open the app in this workspace. It uses the two libraries at `F:\MyFiles\Amazon Photos - Organized` and `F:\MyFiles\A Google Videos`. On the first launch, the catalog builds in the background. Click **Refresh library** to pick up new imports or moved files.
+Browse a local photo and video collection by time, place, or person. The app runs on Windows and stores its catalog on your computer.
+
+## Setup
+
+From the repository folder, use 64-bit Python 3.12 to install the dependencies:
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+Double-click **Run Photo Library.cmd** to use the default library paths, `F:\MyFiles\Amazon Photos - Organized` and `F:\MyFiles\A Google Videos`. To use different folders, launch from PowerShell:
+
+```powershell
+.\.venv\Scripts\python.exe app.py --photos "D:\Libraries\Photos" --videos "D:\Libraries\Videos"
+```
+
+Use `Year\Place\Date` under each library root, for example `2024\Boston\2024-06-15\IMG_001.jpg`. The catalog builds in the background. Click **Refresh library** after importing or moving files.
+
+## Browse and export
 
 - **Time**, **Places**, and **People** put their main filter first. Each dropdown lists values available in that view after the filters before it. If an earlier change makes a later value unavailable, the later dropdown returns to **All**.
 - **Time** shows the newest dates first. **Places** groups results by the place names in the existing folder layout. Media with missing information remain available under **Unknown year**, **Unknown month**, and **Unknown location**.
@@ -11,23 +30,22 @@ Double-click **Run Photo Library.cmd** to open the app in this workspace. It use
 
 Double-click a photo to preview it or a video to open it in the default player. The details show date and place as filed in the current folder structure. An inferred folder date is not necessarily the camera capture date.
 
+## Face index and local data
+
+Time, place, and export work without face models. People search and Unknown Faces use an existing compatible SQLite face index. Adding reference photos uses OpenCV's `yunet.onnx` and `sface.onnx` models. The index and models are separate from the source code. Pass them with `--faces` and `--models`:
+
+```powershell
+.\.venv\Scripts\python.exe app.py --photos "D:\Libraries\Photos" --videos "D:\Libraries\Videos" --faces "D:\Private\face_index.sqlite" --models "D:\Private\face_models"
+```
+
+Run `.\.venv\Scripts\python.exe app.py --help` for all public options, including `--data` for setting the catalog and cache directory. An independent checkout uses `.data\` by default. In the original workspace, app data lives in `work\photo_library_app_data`, with the face index and model defaults under `work\`. Keep the catalog, thumbnail cache, and reference encodings private. The app skips the top-level **Source Files** folder when scanning the libraries.
+
 ## Source layout
 
 - `app.py` contains the Windows interface, background jobs, thumbnails, and previews.
 - `catalog.py` indexes the folder structure and handles verified copies.
 - `people.py` stores named references and searches the existing SQLite face index.
+- `face_groups.py` groups recurring unnamed faces and selects examples for review.
 - `face_engine.py` uses OpenCV YuNet and SFace to encode reference photos locally.
 
-The app’s catalog, reference encodings, and thumbnail cache live in `work\photo_library_app_data` in this workspace or in `.data\` next to an independent copy of the source. Keep them private with your library. **Source Files** is excluded from browsing so supporting archives and duplicate exports are not mixed into the gallery. There is no upload or sign-in.
-
-## Development setup
-
-The workspace launcher can use the existing Codex Python runtime and dependencies. To run from a separate checkout, use 64-bit Python 3.12 and install the dependencies:
-
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe app.py
-```
-
-Run `python app.py --help` for options to point at different libraries, a private data folder, the face index, and the model directory. The face models and index are independent of the source code. In this workspace the defaults are in `work\face_models` and `work\face_index.sqlite`. Time, place, and export work without the model files. People search needs the existing face index; adding reference photos also needs the models.
+See [AGENTS.md](AGENTS.md) for development and verification guidance.
