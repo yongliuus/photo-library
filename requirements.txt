@@ -1,0 +1,5 @@
+PySide6-Essentials>=6.8,<7
+Pillow>=11
+pillow-heif>=1
+numpy>=2,<3
+opencv-python-headless>=4.10,<6
